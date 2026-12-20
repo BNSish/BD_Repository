@@ -14,6 +14,9 @@
 #include "heap_sort.hpp"
 #include "quick_sort.hpp"
 #include "merge_sort.hpp"
+#include "intro_sort.hpp"
+#include "lsd_sort.hpp"
+#include "msd_sort.hpp"
 
 static bool isSorted(const int* arr, const int len) {
 	for (int i = 0; i < len - 1; ++i) {
@@ -31,6 +34,19 @@ static void reportResult(const char* name, const int* arr, const int len, const 
 	else {
 		std::cout << std::format("| {:^52} | {:^6} | {:^8.4f} |", name, len, sec.count()) << std::endl;
 	}
+}
+
+static int maxDigits(const int* arr, const int len) {
+	int maxVal = 0;
+	for (int i = 0; i < len; ++i) {
+		maxVal = std::max(maxVal, arr[i]);
+	}
+	int digits = 1;
+	while (maxVal >= 10) {
+		maxVal /= 10;
+		++digits;
+	}
+	return digits;
 }
 
 static void checkSpeed(const char* name, void (*sort)(int*, int), const int* arr, const int len) {
@@ -60,6 +76,37 @@ static void checkSpeed(const char* name, void (*sort)(int*, int*, int, int), con
 	const auto buf = new int[len];
 	sort(copy, buf, 0, len);
 	delete[] buf;
+	const auto end = std::chrono::high_resolution_clock::now();
+	reportResult(name, copy, len, end - start);
+	delete[] copy;
+}
+
+static void checkSpeed(const char* name, void (*sort)(int*, int, int, int), const int* arr, const int len, const int depth) {
+	const auto copy = new int[len];
+	std::copy_n(arr, len, copy);
+	const auto start = std::chrono::high_resolution_clock::now();
+	sort(copy, 0, len - 1, depth);
+	const auto end = std::chrono::high_resolution_clock::now();
+	reportResult(name, copy, len, end - start);
+	delete[] copy;
+}
+
+static void checkSpeed(const char* name, void (*sort)(int*, int, int, int), const int* arr, const int len) {
+	const auto copy = new int[len];
+	std::copy_n(arr, len, copy);
+	const int d = maxDigits(arr, len) - 1;
+	const auto start = std::chrono::high_resolution_clock::now();
+	sort(copy, 0, len - 1, d);
+	const auto end = std::chrono::high_resolution_clock::now();
+	reportResult(name, copy, len, end - start);
+	delete[] copy;
+}
+
+static void checkSpeed(const char* name, void (*sort)(int*, int, int, int), const int* arr, const int len, const int k, const int maxDigits) {
+	const auto copy = new int[len];
+	std::copy_n(arr, len, copy);
+	const auto start = std::chrono::high_resolution_clock::now();
+	sort(copy, len, k, maxDigits);
 	const auto end = std::chrono::high_resolution_clock::now();
 	reportResult(name, copy, len, end - start);
 	delete[] copy;
@@ -95,6 +142,12 @@ static void run(const int* arr, const int len) {
 	checkSpeed("Быстрая сортировка", quickSort, arr, len);
 
 	checkSpeed("Сортировка слиянием", mergeSort, arr, len);
+
+	const int depth = 2 * static_cast<int>(std::log2(len));
+	checkSpeed("Интроспективная сортировка (IntroSort)", IntroSort_rec, arr, len, depth);
+
+	checkSpeed("Поразрядная сортировка MSD", msdSort, arr, len);
+	checkSpeed("Поразрядная сортировка LSD", lsdSort, arr, len, 10, maxDigits(arr, len));
 }
 
 int main() {

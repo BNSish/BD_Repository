@@ -14,6 +14,9 @@ foreach (
         test_heap_sort
         test_quick_sort
         test_merge_sort
+        test_intro_sort
+        test_msd_sort
+        test_lsd_sort
 )
     add_executable(${name} ${name}.cpp)
     target_link_libraries(${name} PRIVATE gtest sortlib)

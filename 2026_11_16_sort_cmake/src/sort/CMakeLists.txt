@@ -9,5 +9,8 @@ add_library(sortlib SHARED
         heap_sort.cpp
         quick_sort.cpp
         merge_sort.cpp
+        intro_sort.cpp
+        msd_sort.cpp
+        lsd_sort.cpp
 )
 target_include_directories(sortlib PUBLIC .)
